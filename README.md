@@ -1,42 +1,46 @@
-
-# Предметное описание проекта
-## Веб-платформа онлайн-курсов
-
-### 1. Цель проекта
-
-Разработка веб-платформы для размещения, изучения и управления онлайн-курсами.
-
-### 2. Основные функции
-
+# Веб-платформа онлайн-курсов
+Проект представляет собой веб-платформу для создания, размещения и прохождения онлайн-курсов. Платформа поддерживает три основные роли пользователей: студент, преподаватель и администратор.
+### 1. Реализованные возможности
 - Регистрация и авторизация пользователей.
-- Просмотр курсов и категорий.
-- Запись на курсы и изучение уроков.
+- Разделение пользователей по ролям.
+- Просмотр списка курсов и их категорий.
+- Запись студентов на курсы.
+- Просмотр уроков и учебных материалов.
 - Отслеживание прогресса обучения.
 - Создание и редактирование курсов преподавателями.
-- Управление пользователями и курсами администратором.
+- Добавление и управление уроками.
+- Оставление отзывов и оценок курсам.
+- Прохождение тестов и сохранение результатов.\
+- Выдача сертификатов после завершения обучения.
+- Администрирование пользователей и курсов.
 
-### 3. Роли пользователей
+### 2. Роли пользователей
 
-1. **Студент** — записывается на курсы и изучает материалы.
-2. **Преподаватель** — создаёт курсы и добавляет уроки.
-3. **Администратор** — управляет пользователями и содержимым платформы.
+1. **Студент** — записывается на курсы, изучает уроки, проходит тесты, отслеживает прогресс и получает сертификаты.
+2. **Преподаватель** — создаёт курсы, добавляет уроки и учебные материалы, управляет содержанием своих курсов.
+3. **Администратор** — управляет пользователями и контролирует содержимое платформы.
 
-### 4. Используемые технологии
+### 3. Используемые технологии
 
 - Python и Flask — серверная часть.
 - SQLite — база данных.
 - HTML и CSS — оформление страниц.
 - Jinja2 — шаблоны веб-страниц.
 
-### 5. Структура базы данных
+### 4. Структура базы данных
 
-База данных состоит из пяти основных таблиц:
+База данных состоит из 10 таблиц:
 
-- `users` — пользователи.
-- `categories` — категории курсов.
-- `courses` — курсы.
-- `lessons` — уроки.
-- `enrollments` — записи студентов на курсы.
+- `users` - хранение данных пользователей и их ролей.
+- `categories` - категории курсов.
+- `courses` - информация об онлайн-курсах.
+- `lessons` - уроки курсов.
+- `enrollments` - записи студентов на курсы.
+- `lesson_progress` - прогресс прохождения уроков.
+- `reviews` - отзывы и оценки курсов.
+- `certificates` - сертификаты об окончании курсов.
+- `quizzes` - тесты к урокам.
+- `quiz_results` - результаты прохождения тестов.
 
 ### 6. ER-диаграмма базы данных
 
@@ -44,22 +48,22 @@
 erDiagram
     USERS {
         INTEGER id PK
-        VARCHAR username
-        VARCHAR email
-        VARCHAR password
-        VARCHAR role
+        TEXT username
+        TEXT email
+        TEXT password
+        TEXT role
         DATETIME created_at
     }
 
     CATEGORIES {
         INTEGER id PK
-        VARCHAR name
+        TEXT name
         TEXT description
     }
 
     COURSES {
         INTEGER id PK
-        VARCHAR title
+        TEXT title
         TEXT description
         INTEGER category_id FK
         INTEGER teacher_id FK
@@ -69,7 +73,7 @@ erDiagram
     LESSONS {
         INTEGER id PK
         INTEGER course_id FK
-        VARCHAR title
+        TEXT title
         TEXT content
         INTEGER lesson_order
     }
@@ -78,8 +82,48 @@ erDiagram
         INTEGER id PK
         INTEGER user_id FK
         INTEGER course_id FK
-        VARCHAR status
+        TEXT status
         DATETIME enrolled_at
+    }
+
+    LESSON_PROGRESS {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER lesson_id FK
+        INTEGER is_completed
+        DATETIME completed_at
+    }
+
+    REVIEWS {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER course_id FK
+        INTEGER rating
+        TEXT comment
+        DATETIME created_at
+    }
+
+    CERTIFICATES {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER course_id FK
+        TEXT certificate_number
+        DATETIME issued_at
+    }
+
+    QUIZZES {
+        INTEGER id PK
+        INTEGER lesson_id FK
+        TEXT title
+        TEXT description
+    }
+
+    QUIZ_RESULTS {
+        INTEGER id PK
+        INTEGER quiz_id FK
+        INTEGER user_id FK
+        INTEGER score
+        DATETIME completed_at
     }
 
     USERS ||--o{ COURSES : creates
@@ -87,6 +131,15 @@ erDiagram
     COURSES ||--o{ LESSONS : includes
     USERS ||--o{ ENROLLMENTS : enrolls
     COURSES ||--o{ ENROLLMENTS : has
+    USERS ||--o{ LESSON_PROGRESS : tracks
+    LESSONS ||--o{ LESSON_PROGRESS : tracks
+    USERS ||--o{ REVIEWS : writes
+    COURSES ||--o{ REVIEWS : receives
+    USERS ||--o{ CERTIFICATES : receives
+    COURSES ||--o{ CERTIFICATES : awards
+    LESSONS ||--o{ QUIZZES : contains
+    QUIZZES ||--o{ QUIZ_RESULTS : has
+    USERS ||--o{ QUIZ_RESULTS : completes
 ```
 
 ### 7. Ожидаемый результат
