@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест внешних API</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+<main class="api-test-page">
+<div class="api-test-heading">
+    <span class="eyebrow">Внешние сервисы</span>
+    <h1>Тестирование API</h1>
+    <p>Проверьте актуальные данные из открытых сервисов.</p>
+</div>
+
+<div class="api-test-grid">
+<section class="api-test-card">
+    <h2>Поиск года первой публикации</h2>
+    <form action="/test_api" method="GET">
+        <input type="hidden" name="action" value="book">
+        <input
+            type="text"
+            name="title"
+            placeholder="Введите название книги"
+            value="{{ request.args.get('title', '') }}"
+            required
+        >
+        <button type="submit">Найти книгу</button>
+    </form>
+</section>
+
+<section class="api-test-card">
+    <h2>Погода в Ижевске</h2>
+    <p class="api-card-description">Актуальная температура по координатам Ижевска.</p>
+    <form action="/test_api" method="GET">
+        <input type="hidden" name="action" value="weather">
+        <button type="submit">Получить температуру</button>
+    </form>
+</section>
+
+<section class="api-test-card">
+    <h2>Конвертация EUR в USD</h2>
+    <form action="/test_api" method="GET">
+        <input type="hidden" name="action" value="price">
+        <input
+            type="number"
+            name="price_eur"
+            placeholder="Сумма в EUR"
+            min="0"
+            max="1000000000000"
+            step="0.01"
+            value="{{ request.args.get('price_eur', '') }}"
+            required
+        >
+        <button type="submit">Перевести в USD</button>
+    </form>
+</section>
+</div>
+
+<section class="api-test-result" aria-live="polite">
+    <h2>Результат</h2>
+
+    {% if result %}
+        {% if result.error %}
+            <p>{{ result.error }}</p>
+        {% else %}
+            <p>{{ result.text }}</p>
+            {% if result.source and result.url %}
+                <p>
+                    Источник:
+                    <a href="{{ result.url }}" target="_blank" rel="noopener">
+                        {{ result.source }}
+                    </a>
+                </p>
+            {% endif %}
+            {% if result.demo %}
+                <p>Демонстрационные данные</p>
+            {% endif %}
+        {% endif %}
+    {% else %}
+        <p>Выберите запрос и нажмите кнопку.</p>
+    {% endif %}
+</section>
+</main>
+</body>
+</html>

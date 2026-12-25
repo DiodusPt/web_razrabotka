@@ -1,0 +1,54 @@
+
+{% extends "base.html" %}
+
+{% block title %}Управление тестом{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Тест к уроку: {{ lesson.title }}</h1>
+
+    <div class="card">
+        <h2>{{ "Добавить вопрос" if quiz else "Создать тест и добавить первый вопрос" }}</h2>
+
+        <form method="POST">
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <label>Название теста</label>
+            <input name="title"
+                   value="{{ quiz.title if quiz else '' }}"
+                   required>
+
+            <label>Текст вопроса</label>
+            <textarea name="question_text" required></textarea>
+
+            {% for i in range(1, 5) %}
+                <label>Вариант {{ i }}</label>
+                <input name="answer_{{ i }}" required>
+            {% endfor %}
+
+            <label>Правильный вариант</label>
+            <select name="correct_answer" required>
+                <option value="1">Вариант 1</option>
+                <option value="2">Вариант 2</option>
+                <option value="3">Вариант 3</option>
+                <option value="4">Вариант 4</option>
+            </select>
+
+            <button type="submit">
+                {{ "Добавить вопрос" if quiz else "Создать тест" }}
+            </button>
+        </form>
+    </div>
+
+    <h2>Вопросы теста</h2>
+
+    {% for item in questions %}
+        <div class="card">
+            <p>{{ item.question_order }}. {{ item.question_text }}</p>
+        </div>
+    {% else %}
+        <p>Вопросов пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}

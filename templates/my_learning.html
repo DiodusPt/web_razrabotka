@@ -1,0 +1,37 @@
+
+{% extends "base.html" %}
+
+{% block title %}Моё обучение{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Моё обучение</h1>
+
+    {% for course in courses %}
+        {% set progress = (
+            course.completed_lessons / course.total_lessons * 100
+            if course.total_lessons else 0
+        ) %}
+
+        <div class="card">
+            <h2>{{ course.title }}</h2>
+
+            <p>
+                Пройдено уроков:
+                {{ course.completed_lessons }} из {{ course.total_lessons }}
+            </p>
+
+            <progress value="{{ progress }}" max="100"></progress>
+            <p>{{ progress|round|int }}%</p>
+
+            <p>Статус: {{ course.status }}</p>
+
+            <a href="{{ url_for('course_detail', course_id=course.id) }}">
+                Открыть курс
+            </a>
+        </div>
+    {% else %}
+        <p>Вы пока не записаны ни на один курс.</p>
+    {% endfor %}
+</div>
+{% endblock %}

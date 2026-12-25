@@ -1,0 +1,49 @@
+
+{% extends "base.html" %}
+
+{% block title %}Отзывы{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Отзывы о курсе «{{ course.title }}»</h1>
+
+    {% if current_user.role == "студент" %}
+        <div class="card">
+            <h2>Оставить отзыв</h2>
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Оценка</label>
+                <select name="rating" required>
+                    <option value="5">5 — Отлично</option>
+                    <option value="4">4 — Хорошо</option>
+                    <option value="3">3 — Удовлетворительно</option>
+                    <option value="2">2 — Плохо</option>
+                    <option value="1">1 — Очень плохо</option>
+                </select>
+
+                <label>Комментарий</label>
+                <textarea name="comment"
+                          placeholder="Ваш отзыв...">{{ own_review.comment if own_review else "" }}</textarea>
+
+                <button type="submit">Сохранить отзыв</button>
+            </form>
+        </div>
+    {% endif %}
+
+    <h2>Отзывы пользователей</h2>
+
+    {% for review in reviews %}
+        <div class="card">
+            <h3>{{ review.full_name }}</h3>
+            <p>Оценка: {{ review.rating }}/5</p>
+            <p>{{ review.comment }}</p>
+            <small>{{ review.created_at }}</small>
+        </div>
+    {% else %}
+        <p>Пока нет отзывов.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,66 @@
+
+{% extends "base.html" %}
+
+{% block title %}Регистрация{% endblock %}
+
+{% block content %}
+
+<section class="auth-card">
+    <span class="eyebrow">Новый аккаунт</span>
+    <h2>Регистрация нового пользователя</h2>
+
+    <form method="POST">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <p>
+        <label>ФИО:</label><br>
+        <input
+            type="text"
+            name="full_name"
+            required
+            maxlength="150"
+        >
+    </p>
+
+    <p>
+        <label>Электронная почта:</label><br>
+        <input
+            type="email"
+            name="email"
+            required
+            maxlength="254"
+        >
+    </p>
+
+    <p>
+        <label>Пароль:</label><br>
+        <input
+            type="password"
+            name="password"
+            required
+            minlength="4"
+        >
+    </p>
+
+    <p>
+        <label>Повторите пароль:</label><br>
+        <input
+            type="password"
+            name="password_again"
+            required
+            minlength="4"
+        >
+    </p>
+
+    <button type="submit">Зарегистрироваться</button>
+
+</form>
+
+    <p class="auth-switch">
+        Уже зарегистрированы?
+        <a href="{{ url_for('login') }}">Войти</a>
+    </p>
+</section>
+
+{% endblock %}

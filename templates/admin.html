@@ -1,0 +1,83 @@
+
+{% extends "base.html" %}
+
+{% block title %}Администрирование{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Управление платформой</span>
+        <h2>Панель администратора</h2>
+    </div>
+</div>
+
+<section class="admin-section">
+    <h3>Статистика платформы</h3>
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span>Пользователи</span>
+            <strong>{{ statistics.users }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Курсы</span>
+            <strong>{{ statistics.courses }}</strong>
+        </div>
+        <div class="stat-card">
+            <span>Записи на обучение</span>
+            <strong>{{ statistics.enrollments }}</strong>
+        </div>
+    </div>
+</section>
+
+<hr>
+
+<h3>Пользователи</h3>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>ФИО</th>
+        <th>Электронная почта</th>
+        <th>Роль</th>
+    </tr>
+
+    {% for user in users %}
+        <tr>
+            <td>{{ user.id }}</td>
+            <td>{{ user.full_name }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.role }}</td>
+        </tr>
+    {% endfor %}
+</table>
+
+<hr>
+
+<h3>Все курсы</h3>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Название</th>
+        <th>Преподаватель</th>
+        <th>Статус</th>
+        <th>Действие</th>
+    </tr>
+
+    {% for course in courses %}
+        <tr>
+            <td>{{ course.id }}</td>
+            <td>{{ course.title }}</td>
+            <td>{{ course.instructor_name }}</td>
+            <td>{{ course.status }}</td>
+            <td>
+                <a href="{{ url_for('course_detail', course_id=course.id) }}">
+                    Открыть
+                </a>
+            </td>
+        </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

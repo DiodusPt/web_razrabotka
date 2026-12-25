@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+
+{% block title %}Результат теста{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>{{ result.quiz_title }}</h1>
+
+    <div class="card">
+        <h2>Ваш результат: {{ result.score }}%</h2>
+
+        <p>
+            Правильных ответов:
+            {{ result.correct_count }} из {{ result.total_questions }}
+        </p>
+
+        <p>Дата прохождения: {{ result.completed_at }}</p>
+
+        <a href="{{ url_for('my_quiz_results') }}">
+            К списку результатов
+        </a>
+    </div>
+</div>
+{% endblock %}

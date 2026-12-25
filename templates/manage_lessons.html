@@ -1,0 +1,103 @@
+
+{% extends "base.html" %}
+
+{% block title %}Управление уроками{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Редактор курса</span>
+        <h2>Управление уроками</h2>
+        <p>{{ course.title }}</p>
+    </div>
+</div>
+
+<h3>Добавить новый урок</h3>
+
+<form method="POST">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <p>
+        <label>Название урока:</label><br>
+        <input type="text" name="title" required maxlength="200">
+    </p>
+
+    <p>
+        <label>Содержание урока:</label><br>
+        <textarea
+            name="content"
+            rows="10"
+            required
+            placeholder="Введите учебный материал..."
+        ></textarea>
+    </p>
+
+    <p>
+        <label>Продолжительность (минут):</label><br>
+        <input
+            type="number"
+            name="duration_min"
+            min="1"
+            value="30"
+            required
+        >
+    </p>
+
+    <button type="submit">Добавить урок</button>
+
+</form>
+
+<hr>
+
+<h3>Список уроков</h3>
+
+{% if lessons %}
+
+    {% for lesson in lessons %}
+
+        <article class="lesson-card">
+
+            <h4>
+                {{ lesson.lesson_order }}. {{ lesson.title }}
+            </h4>
+
+            <p>
+                Продолжительность:
+                {{ lesson.duration_min }} минут
+            </p>
+
+            <form
+                method="POST"
+                action="{{ url_for('delete_lesson', lesson_id=lesson.id) }}"
+                onsubmit="return confirm('Удалить этот урок?')"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit">Удалить урок</button>
+
+            </form>
+
+        </article>
+
+        <hr>
+
+    {% endfor %}
+
+{% else %}
+
+    <p>В этом курсе пока нет уроков.</p>
+
+{% endif %}
+
+<a href="{{ url_for('course_detail', course_id=course.id) }}">
+    Вернуться к курсу
+</a>
+
+{% endblock %}

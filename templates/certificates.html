@@ -1,0 +1,25 @@
+
+{% extends "base.html" %}
+
+{% block title %}Мои сертификаты{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Мои сертификаты</h1>
+
+    {% for certificate in certificates %}
+        <div class="card">
+            <h2>{{ certificate.course_title }}</h2>
+
+            <p>
+                Номер сертификата:
+                <strong>{{ certificate.certificate_number }}</strong>
+            </p>
+
+            <p>Дата выдачи: {{ certificate.issued_at }}</p>
+        </div>
+    {% else %}
+        <p>У вас пока нет сертификатов.</p>
+    {% endfor %}
+</div>
+{% endblock %}

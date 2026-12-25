@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Аккаунт</span>
+        <h2>Личный кабинет</h2>
+    </div>
+</div>
+
+<div class="profile-grid">
+    <section class="profile-card">
+        <h3>Информация о пользователе</h3>
+        <dl>
+            <div><dt>ФИО</dt><dd>{{ current_user.full_name }}</dd></div>
+            <div><dt>Почта</dt><dd>{{ current_user.email }}</dd></div>
+            <div><dt>Роль</dt><dd>{{ current_user.role }}</dd></div>
+        </dl>
+    </section>
+    <section class="profile-card">
+        <h3>Статистика</h3>
+        <div class="profile-stats">
+            <div><strong>{{ total_courses }}</strong><span>курсов</span></div>
+            {% if current_user.role == 'студент' %}
+                <div><strong>{{ completed_courses }}</strong><span>завершено</span></div>
+            {% endif %}
+        </div>
+        <a class="button-link" href="{{ url_for('my_courses') }}">Перейти к моим курсам</a>
+    </section>
+</div>
+
+{% endblock %}

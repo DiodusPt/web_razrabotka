@@ -1,0 +1,29 @@
+
+{% extends "base.html" %}
+
+{% block title %}Результаты тестов{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>Мои результаты тестов</h1>
+
+    {% for result in results %}
+        <div class="card">
+            <h2>{{ result.quiz_title }}</h2>
+            <p>Урок: {{ result.lesson_title }}</p>
+            <p>Результат: {{ result.score }}%</p>
+            <p>
+                Правильных ответов:
+                {{ result.correct_count }} из {{ result.total_questions }}
+            </p>
+            <p>Дата: {{ result.completed_at }}</p>
+
+            <a href="{{ url_for('quiz_results', result_id=result.id) }}">
+                Подробнее
+            </a>
+        </div>
+    {% else %}
+        <p>Вы ещё не проходили тесты.</p>
+    {% endfor %}
+</div>
+{% endblock %}

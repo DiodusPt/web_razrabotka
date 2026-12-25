@@ -1,0 +1,40 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ lesson.title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">{{ lesson.course_title }}</span>
+        <h2>{{ lesson.title }}</h2>
+        <p>Продолжительность: {{ lesson.duration_min }} минут</p>
+    </div>
+</div>
+{% if current_user.role == "студент" %}
+    <form method="POST"
+          action="{{ url_for('complete_lesson', lesson_id=lesson.id) }}">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+        <button type="submit">Отметить урок пройденным</button>
+    </form>
+{% endif %}
+{% if current_user.role in ["преподаватель", "администратор"] %}
+    <a href="{{ url_for('manage_quiz', lesson_id=lesson.id) }}">
+        Управление тестом
+    </a>
+{% endif %}
+<h3>Материал урока</h3>
+
+<div class="lesson-content">
+    {{ lesson.content }}
+</div>
+
+<hr>
+
+<a href="{{ url_for('course_detail', course_id=lesson.course_id) }}">
+    Вернуться к курсу
+</a>
+
+{% endblock %}

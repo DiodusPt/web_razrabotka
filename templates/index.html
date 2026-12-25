@@ -1,0 +1,86 @@
+
+{% extends "base.html" %}
+
+{% block title %}Главная — Онлайн-курсы{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Каталог знаний</span>
+        <h2>Онлайн-курсы</h2>
+        <p>Выберите интересующее направление и начните обучение.</p>
+    </div>
+</div>
+
+<form class="catalog-search" method="GET" action="{{ url_for('index') }}">
+    <input
+        type="text"
+        name="q"
+        placeholder="Поиск курсов..."
+        value="{{ search }}"
+    >
+
+    <select name="category">
+        <option value="">Все категории</option>
+
+        {% for category in categories %}
+            <option
+                value="{{ category.id }}"
+                {% if selected_category == category.id %}selected{% endif %}
+            >
+                {{ category.name }}
+            </option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Найти</button>
+    <a href="{{ url_for('index') }}">Сбросить</a>
+</form>
+
+{% if courses %}
+    <div class="course-grid">
+    {% for course in courses %}
+        <article class="course">
+            <div class="course-card-top">
+                <span class="course-category">{{ course.category_name }}</span>
+                <span class="course-level">{{ course.level }}</span>
+            </div>
+            <h3>{{ course.title }}</h3>
+            <p class="course-description">{{ course.description }}</p>
+            <p class="course-instructor">{{ course.instructor_name }}</p>
+            <div class="course-card-footer">
+                <strong class="course-price">
+                    {% if course.price == 0 %}Бесплатно{% else %}{{ course.price }} ₽{% endif %}
+                </strong>
+                <a class="button-link" href="{{ url_for('course_detail', course_id=course.id) }}">Подробнее</a>
+            </div>
+
+            {% if current_user and current_user.role == 'студент' %}
+                {% if course.id in enrolled_ids %}
+                    <p class="enrolled-label">Вы уже записаны</p>
+                {% else %}
+                    <form
+                        method="POST"
+                        action="{{ url_for('enroll', course_id=course.id) }}"
+                    >
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+                        <button type="submit">Записаться</button>
+                    </form>
+                {% endif %}
+            {% endif %}
+        </article>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h3>Курсы не найдены</h3>
+        <p>Попробуйте изменить параметры поиска.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

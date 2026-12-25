@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div>
+        <span class="eyebrow">Обучение</span>
+        <h2>{{ page_title }}</h2>
+    </div>
+</div>
+
+{% if courses %}
+    <div class="course-grid">
+    {% for course in courses %}
+        <article class="course">
+            <div class="course-card-top">
+                <span class="course-category">{{ course.category_name }}</span>
+
+                {% if current_user.role == 'студент' %}
+                    <span class="course-level">
+                        {{ course.enrollment_status }}
+                    </span>
+                {% endif %}
+            </div>
+
+            <h3>{{ course.title }}</h3>
+
+            <p class="course-description">
+                {{ course.description }}
+            </p>
+
+            <p class="course-instructor">
+                {{ course.instructor_name }}
+            </p>
+
+            {% if current_user.role == 'студент' %}
+                {% if course.enrollment_status != 'завершено' %}
+                    <a href="{{ url_for('course_detail', course_id=course.id) }}"
+                       class="btn btn-primary">
+                        Перейти к курсу
+                    </a>
+                {% else %}
+                    <p>Вы завершили этот курс!</p>
+                {% endif %}
+            {% else %}
+                <p>Статус курса: {{ course.enrollment_status }}</p>
+
+                <a href="{{ url_for('edit_course', course_id=course.id) }}">
+                    Редактировать
+                </a>
+
+                <a href="{{ url_for('manage_lessons', course_id=course.id) }}">
+                    Управлять уроками
+                </a>
+            {% endif %}
+
+            <div class="course-card-footer">
+                <a class="button-link"
+                   href="{{ url_for('course_detail', course_id=course.id) }}">
+                    Открыть курс
+                </a>
+            </div>
+        </article>
+    {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h3>Пока здесь нет курсов</h3>
+
+        <p>Откройте каталог и выберите подходящий курс.</p>
+
+        <a class="button-link" href="{{ url_for('index') }}">
+            Перейти в каталог
+        </a>
+    </div>
+{% endif %}
+
+{% endblock %}

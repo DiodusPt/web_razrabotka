@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Онлайн-курсы{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+<header>
+    <h1><a href="{{ url_for('index') }}">Образовательная платформа</a></h1>
+
+    <nav>
+        <a href="{{ url_for('index') }}">Главная</a>
+        {% if current_user and current_user.role == "студент" %}
+            <a href="{{ url_for('my_learning') }}">Мой прогресс</a>
+            <a href="{{ url_for('certificates') }}">Сертификаты</a>
+            <a href="{{ url_for('quiz_results') }}">Результаты тестов</a>
+        {% endif %}
+        {% if current_user %}
+            <a href="{{ url_for('profile') }}">Личный кабинет</a>
+            <a href="{{ url_for('my_courses') }}">Мои курсы</a>
+
+            {% if current_user.role in ['преподаватель', 'администратор'] %}
+                <a href="{{ url_for('create_course') }}">Создать курс</a>
+            {% endif %}
+
+            {% if current_user.role == 'администратор' %}
+                <a href="{{ url_for('admin') }}">Администрирование</a>
+            {% endif %}
+
+            <span>{{ current_user.full_name }}</span>
+
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">Выйти</button>
+            </form>
+        {% else %}
+            <a href="{{ url_for('login') }}">Войти</a>
+            <a href="{{ url_for('register') }}">Регистрация</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <p>Образовательная платформа онлайн-курсов</p>
+    <p>Учебный проект, 2026</p>
+</footer>
+
+</body>
+</html>

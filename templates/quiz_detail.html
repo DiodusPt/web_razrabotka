@@ -1,0 +1,36 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1>{{ quiz.title }}</h1>
+    <p>Урок: {{ quiz.lesson_title }}</p>
+
+    <form method="POST">
+        <input type="hidden" name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        {% for item in question_data %}
+            <div class="card">
+                <h3>{{ loop.index }}. {{ item.question.question_text }}</h3>
+
+                {% for answer in item.answers %}
+                    <label>
+                        <input
+                            type="radio"
+                            name="question_{{ item.question.id }}"
+                            value="{{ answer.id }}"
+                            required
+                        >
+                        {{ answer.answer_text }}
+                    </label>
+                {% endfor %}
+            </div>
+        {% endfor %}
+
+        <button type="submit">Завершить тест</button>
+    </form>
+</div>
+{% endblock %}

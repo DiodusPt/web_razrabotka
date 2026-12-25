@@ -1,0 +1,169 @@
+
+{% extends "base.html" %}
+
+{% block title %}{{ course.title }}{% endblock %}
+
+{% block content %}
+
+<article class="course-detail">
+    <div class="course-detail-header">
+        <div>
+            <span class="eyebrow">{{ course.category_name }}</span>
+            <h2>{{ course.title }}</h2>
+            <p class="course-detail-description">{{ course.description }}</p>
+        </div>
+
+        <div class="course-detail-meta">
+            <div>
+                <span>Преподаватель</span>
+                <strong>{{ course.instructor_name }}</strong>
+            </div>
+            <div>
+                <span>Уровень</span>
+                <strong>{{ course.level }}</strong>
+            </div>
+            <div>
+                <span>Стоимость</span>
+                <strong>
+                    {% if course.price == 0 %}
+                        Бесплатно
+                    {% else %}
+                        {{ course.price }} ₽
+                    {% endif %}
+                </strong>
+            </div>
+        </div>
+    </div>
+</article>
+
+{% if current_user and current_user.role == 'студент' %}
+
+    {% if is_enrolled %}
+        <p>Вы записаны на этот курс.</p>
+    {% else %}
+        <form method="POST"
+              action="{{ url_for('enroll', course_id=course.id) }}">
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <button type="submit">Записаться на курс</button>
+        </form>
+    {% endif %}
+
+{% elif not current_user %}
+    <p>Чтобы записаться на курс, необходимо войти в аккаунт.</p>
+{% endif %}
+
+
+{% if is_owner %}
+
+    <p>
+        <a href="{{ url_for('edit_course', course_id=course.id) }}">
+            Редактировать курс
+        </a>
+    </p>
+
+    <p>
+        <a href="{{ url_for('manage_lessons', course_id=course.id) }}">
+            Управление уроками
+        </a>
+    </p>
+
+    <form method="POST"
+          action="{{ url_for('delete_course', course_id=course.id) }}"
+          onsubmit="return confirm('Удалить курс и все его уроки?')">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <button type="submit">Удалить курс</button>
+    </form>
+
+{% endif %}
+
+
+<section class="course-program">
+    <h3>Программа курса</h3>
+
+    {% if is_owner or is_enrolled %}
+
+        {% if lessons %}
+
+            {% for lesson in lessons %}
+                <p>
+                    Урок {{ lesson.lesson_order }}.
+                    <a href="{{ url_for('lesson_detail', lesson_id=lesson.id) }}">
+                        {{ lesson.title }}
+                    </a>
+                    ({{ lesson.duration_min }} мин.)
+                </p>
+            {% endfor %}
+
+        {% else %}
+            <p>Уроки пока не добавлены.</p>
+        {% endif %}
+
+    {% else %}
+
+        <div class="empty-state">
+            <p>Программа обучения доступна после записи на курс.</p>
+        </div>
+
+    {% endif %}
+</section>
+
+
+<!-- Отзывы о курсе -->
+<section class="course-reviews">
+    <h3>Отзывы о курсе</h3>
+
+    <p>
+        Средняя оценка:
+        {% if review_stats.count > 0 %}
+            <strong>{{ "%.1f"|format(review_stats.average) }} / 5</strong>
+            (отзывов: {{ review_stats.count }})
+        {% else %}
+            Пока нет оценок
+        {% endif %}
+    </p>
+
+    {% if reviews %}
+
+        {% for review in reviews %}
+            <article class="review">
+                <h4>{{ review.full_name }}</h4>
+
+                <p>
+                    Оценка:
+                    <strong>{{ review.rating }} / 5</strong>
+                </p>
+
+                {% if review.comment %}
+                    <p>{{ review.comment }}</p>
+                {% else %}
+                    <p>Комментарий не оставлен.</p>
+                {% endif %}
+
+                <small>{{ review.created_at }}</small>
+            </article>
+            <hr>
+        {% endfor %}
+
+    {% else %}
+        <p>Пока никто не оставил отзыв об этом курсе.</p>
+    {% endif %}
+
+    {% if current_user and current_user.role == 'студент' and is_enrolled %}
+        <p>
+            <a href="{{ url_for('course_reviews', course_id=course.id) }}">
+                Оставить или изменить свой отзыв
+            </a>
+        </p>
+    {% endif %}
+</section>
+
+
+<p>
+    <a href="{{ url_for('index') }}">Вернуться в каталог</a>
+</p>
+
+{% endblock %}
